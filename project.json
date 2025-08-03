@@ -1,0 +1,38 @@
+{
+  "project": {
+    "name": "Oscilloscope + Function Generator Web Tutorial",
+    "description": "A single-page educational static website covering ME4064C Oscilloscope and ME1060 DDS Function Generator (both 60 MHz). Includes tutorials, specs, usage guides, and combined applications.",
+    "version": "1.0.0",
+    "author": {
+      "name": "Akash Gupta",
+      "github": "https://github.com/saysky2",
+      "linkedin": "https://www.linkedin.com/in/saysky2"
+    },
+    "files": [
+      "index.html",
+      "oscilloscope-functioningGenerator.jpg",
+      "README.md",
+      "project.json"
+    ],
+    "features": [
+      "Tutorial-style usage guide for ME4064C and ME1060",
+      "Separate and combined operation sections",
+      "Technical specifications for both instruments",
+      "Safety instructions and lab precautions",
+      "Applications for waveform analysis and signal testing",
+      "Educational use-case examples"
+    ],
+    "technologies": [
+      "HTML5",
+      "Embedded CSS"
+    ],
+    "hosting": {
+      "recommended": [
+        "GitHub Pages",
+        "Netlify",
+        "Vercel"
+      ]
+    },
+    "license": "MIT"
+  }
+}

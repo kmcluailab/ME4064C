@@ -1,11 +1,731 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ME4064C Oscilloscope & ME1060 Function Generator Tutorial</title>
+  <link rel="icon" type="image/png" href="Khwaja_Moinuddin_Chishti_Language_University_logo.png" />
+  <style>
+    :root {
+      --bg-color: #f5f7fa;
+      --text-color: #333;
+      --header-bg: #283593;
+      --main-bg: #ffffff;
+      --border-color: #ddd;
+      --hover-bg: #f0f4ff;
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #1a1a1a;
+      --text-color: #e0e0e0;
+      --header-bg: #1e1e2e;
+      --main-bg: #2d2d2d;
+      --border-color: #444;
+      --hover-bg: #3a3a3a;
+      --shadow: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--bg-color);
+      margin: 0;
+      padding: 0;
+      color: var(--text-color);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .controls {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .theme-toggle, .lang-select {
+      background: var(--main-bg);
+      color: var(--text-color);
+      border: 2px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover, .lang-select:hover {
+      background: var(--hover-bg);
+    }
+
+    header {
+      background-color: var(--header-bg);
+      color: white;
+      padding: 20px 20px 20px 100px;
+      text-align: center;
+      position: relative;
+      animation: slideInDown 1s ease;
+    }
+
+    header img.logo {
+      position: absolute;
+      top: 10px;
+      left: 20px;
+      height: 80px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 2em;
+      background-color: var(--main-bg);
+      animation: fadeIn 1.5s ease-in;
+      border-radius: 10px;
+      margin-top: 20px;
+      box-shadow: 0 4px 10px var(--shadow);
+    }
+
+    .image-animated {
+      display: block;
+      max-width: 90%;
+      margin: 30px auto;
+      border-radius: 10px;
+      border: 4px solid var(--border-color);
+      box-shadow: 0 4px 12px var(--shadow);
+      animation: fadeInImage 2s ease-in-out;
+    }
+
+    h2 {
+      color: #1a237e;
+      margin-top: 40px;
+    }
+
+    [data-theme="dark"] h2 {
+      color: #7986cb;
+    }
+
+    h3 {
+      color: #1a237e;
+      margin-top: 40px;
+    }
+
+    [data-theme="dark"] h2 {
+      color: #7986cb;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin: 10px 0;
+      transition: background-color 0.3s ease;
+    }
+
+    li:hover {
+      background-color: var(--hover-bg);
+      padding-left: 5px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: var(--header-bg);
+      color: white;
+      margin-top: 40px;
+    }
+
+    footer a {
+      color: #7986cb;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .lang-hidden {
+      display: none;
+    }
+
+    @keyframes fadeInImage {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideInDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const currentTheme = html.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      
+      const button = document.querySelector('.theme-toggle');
+      button.textContent = newTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+
+    function changeLanguage(lang) {
+      // Hide all language elements
+      document.querySelectorAll('[data-lang]').forEach(el => {
+        el.classList.add('lang-hidden');
+      });
+      
+      // Show selected language elements
+      document.querySelectorAll(`[data-lang="${lang}"]`).forEach(el => {
+        el.classList.remove('lang-hidden');
+      });
+      
+      // Update document language
+      document.documentElement.lang = lang;
+      localStorage.setItem('language', lang);
+    }
+
+    // Initialize theme and language on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      const savedLang = localStorage.getItem('language') || 'en';
+      
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      const themeButton = document.querySelector('.theme-toggle');
+      themeButton.textContent = savedTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+      
+      changeLanguage(savedLang);
+      document.querySelector('.lang-select').value = savedLang;
+    });
+  </script>
 </head>
 <body>
-<h1>ME4064C</h1>
+
+<div class="controls">
+  <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark</button>
+  <select class="lang-select" onchange="changeLanguage(this.value)">
+    <option value="en">English</option>
+    <option value="hi">हिंदी</option>
+    <option value="ur">اردو</option>
+  </select>
+</div>
+
+<header>
+  <p data-lang="en">Khwaja Moinuddin Chishti Language University</p>
+  <p data-lang="hi" class="lang-hidden">ख्वाजा मोइनुद्दीन चिश्ती भाषा विश्वविद्यालय</p>
+  <p data-lang="ur" class="lang-hidden">خواجہ معین الدین چشتی لینگویج یونیورسٹی</p>
+  <img src="Khwaja_Moinuddin_Chishti_Language_University_logo.png" alt="University Logo" class="logo">
+  <h1 data-lang="en">ME4064C Oscilloscope & ME1060 Function Generator Tutorial</h1>
+<h1 data-lang="hi" class="lang-hidden">ME4064C ऑस्सिलोस्कोप और ME1060 फंक्शन जेनरेटर ट्यूटोरियल</h1>
+<h1 data-lang="ur" class="lang-hidden">ME4064C اوسیلوسکوپ اور ME1060 فنکشن جنریٹر ٹیوٹوریل</h1>
+
+</header>
+
+<main>
+  <img src="oscilloscope-functioningGenerator.jpg" alt="ME4064C Oscilloscope & ME1060 Function Generator Tutorial" class="image-animated">
+
+
+  <section>
+    <h2 data-lang="en">Overview</h2>
+<h2 data-lang="hi" class="lang-hidden">सारांश</h2>
+<h2 data-lang="ur" class="lang-hidden">جائزہ</h2>
+
+    
+    <p data-lang="en">
+  This tutorial covers the ME4064C Digital Storage Oscilloscope and the ME1060 DDS Function Generator, both with 60 MHz bandwidth. It provides detailed specifications, usage instructions, safety tips, and example applications for these instruments commonly used in electronics labs.
+</p>
+<p data-lang="hi" class="lang-hidden">
+  यह ट्यूटोरियल ME4064C डिजिटल स्टोरेज ऑस्सिलोस्कोप और ME1060 DDS फंक्शन जनरेटर को कवर करता है, दोनों की बैंडविड्थ 60 MHz है। इसमें विस्तृत विनिर्देश, उपयोग निर्देश, सुरक्षा सुझाव और इलेक्ट्रॉनिक्स प्रयोगशालाओं में सामान्य रूप से उपयोग किए जाने वाले इन उपकरणों के उदाहरण शामिल हैं।
+</p>
+<p data-lang="ur" class="lang-hidden">
+  یہ ٹیوٹوریل ME4064C ڈیجیٹل اسٹوریج آوسیلو سکوپ اور ME1060 DDS فنکشن جنریٹر کا احاطہ کرتا ہے، دونوں کی بینڈوڈتھ 60 MHz ہے۔ یہ تفصیلی وضاحتیں، استعمال کے طریقے، حفاظتی نکات، اور ان آلات کے عام استعمال کی مثالیں فراہم کرتا ہے جو الیکٹرانکس لیبز میں استعمال ہوتے ہیں۔
+</p>
+  </section>
+
+  <section>
+    <h2 data-lang="en">Combined Use of ME4064C Oscilloscope & ME1060 Function Generator</h2>
+<h2 data-lang="hi" class="lang-hidden">ME4064C ऑस्सिलोस्कोप और ME1060 फंक्शन जनरेटर का संयुक्त उपयोग</h2>
+<h2 data-lang="ur" class="lang-hidden">ME4064C آوسیلوسکوپ اور ME1060 فنکشن جنریٹر کا مشترکہ استعمال</h2>
+    
+    <p data-lang="en">
+  When used together, these two instruments create a powerful learning environment for signal generation and waveform analysis. This is especially beneficial in labs where students need to understand both the theory and real-time behavior of signals in circuits.
+</p>
+<p data-lang="hi" class="lang-hidden">
+  जब इन दोनों उपकरणों का एक साथ उपयोग किया जाता है, तो ये सिग्नल जनरेशन और वेवफॉर्म विश्लेषण के लिए एक शक्तिशाली लर्निंग एनवायरनमेंट बनाते हैं। यह विशेष रूप से उन प्रयोगशालाओं में लाभकारी होता है जहाँ छात्रों को सर्किट में सिग्नल के सिद्धांत और वास्तविक समय व्यवहार दोनों को समझना होता है।
+</p>
+<p data-lang="ur" class="lang-hidden">
+  جب ان دونوں آلات کو ایک ساتھ استعمال کیا جاتا ہے تو یہ سگنل جنریشن اور ویوفارم تجزیے کے لیے ایک مضبوط تعلیمی ماحول پیدا کرتے ہیں۔ یہ خاص طور پر ان لیبارٹریز میں فائدہ مند ہے جہاں طلباء کو سرکٹس میں سگنلز کے نظریہ اور اصل وقت کے رویے کو سمجھنا ضروری ہوتا ہے۔
+</p>
+  </section>
+
+  <section>
+    <h3 data-lang="en">Example Experiments:</h3>
+<h3 data-lang="hi" class="lang-hidden">उदाहरण प्रयोग:</h3>
+<h3 data-lang="ur" class="lang-hidden">مثالی تجربات:</h3>
+
+<ul>
+  <li data-lang="en"><strong>Sine Wave Analysis:</strong> Generate a sine wave (1 kHz) from ME1060 and observe amplitude, frequency, and phase on ME4064C.</li>
+  <li data-lang="hi" class="lang-hidden"><strong>साइन वेव विश्लेषण:</strong> ME1060 से 1 kHz की साइन वेव जनरेट करें और ME4064C पर उसकी एम्प्लिट्यूड, फ्रीक्वेंसी और फेज़ को देखें।</li>
+  <li data-lang="ur" class="lang-hidden"><strong>سائن ویو تجزیہ:</strong> ME1060 سے 1 kHz کی سائن ویو بنائیں اور ME4064C پر ایمپلیٹیوڈ، فریکوئنسی اور فیز کا مشاہدہ کریں۔</li>
+
+  <li data-lang="en"><strong>Square Wave Duty Cycle:</strong> Output a square wave with varying duty cycles and observe effects on rise/fall time and harmonics.</li>
+  <li data-lang="hi" class="lang-hidden"><strong>स्क्वायर वेव ड्यूटी सायकल:</strong> विभिन्न ड्यूटी सायकल के साथ स्क्वायर वेव आउटपुट करें और राइज़/फॉल टाइम व हार्मोनिक्स पर प्रभाव देखें।</li>
+  <li data-lang="ur" class="lang-hidden"><strong>اسکوائر ویو ڈیوٹی سائیکل:</strong> مختلف ڈیوٹی سائیکل کے ساتھ اسکوائر ویو آؤٹ پٹ کریں اور رائز/فال ٹائم اور ہارمونکس پر اثرات دیکھیں۔</li>
+
+  <li data-lang="en"><strong>Filter Response:</strong> Pass the ME1060 output through a low-pass filter and view the filtered signal's behavior on the oscilloscope.</li>
+  <li data-lang="hi" class="lang-hidden"><strong>फिल्टर प्रतिक्रिया:</strong> ME1060 आउटपुट को लो-पास फिल्टर से गुजारें और फिल्टर किए गए सिग्नल का व्यवहार ऑस्सिलोस्कोप पर देखें।</li>
+  <li data-lang="ur" class="lang-hidden"><strong>فلٹر ریسپانس:</strong> ME1060 آؤٹ پٹ کو لو-پاس فلٹر سے گزاریں اور فلٹر شدہ سگنل کا آوسیلوسکوپ پر مشاہدہ کریں۔</li>
+
+  <li data-lang="en"><strong>Trigger Modes:</strong> Generate pulses using ME1060 and capture one-shot events on the oscilloscope using edge or single triggers.</li>
+  <li data-lang="hi" class="lang-hidden"><strong>ट्रिगर मोड:</strong> ME1060 का उपयोग कर पल्स जनरेट करें और ऑस्सिलोस्कोप पर एज या सिंगल ट्रिगर से एक-शॉट इवेंट्स कैप्चर करें।</li>
+  <li data-lang="ur" class="lang-hidden"><strong>ٹرگر موڈز:</strong> ME1060 سے پلسز پیدا کریں اور آوسیلوسکوپ پر ایج یا سنگل ٹرگر استعمال کر کے ایک بار ہونے والے واقعات کو کیپچر کریں۔</li>
+
+  <li data-lang="en"><strong>Signal Distortion:</strong> Study waveform distortion due to component limitations (e.g., clipping) and analyze them on the scope.</li>
+  <li data-lang="hi" class="lang-hidden"><strong>सिग्नल डिस्टॉर्शन:</strong> कंपोनेंट सीमाओं (जैसे क्लिपिंग) के कारण वेवफॉर्म डिस्टॉर्शन का अध्ययन करें और ऑस्सिलोस्कोप पर उसका विश्लेषण करें।</li>
+  <li data-lang="ur" class="lang-hidden"><strong>سگنل ڈسٹورشن:</strong> پرزوں کی حدود (جیسے کلپنگ) کی وجہ سے ویوفارم میں خرابی کا مطالعہ کریں اور اسے آوسیلوسکوپ پر تجزیہ کریں۔</li>
+</ul>
+
+  </section>
+
+  <section>
+
+    <h3 data-lang="en">Learning Outcomes:</h3>
+<h3 data-lang="hi" class="lang-hidden">सीखने के परिणाम:</h3>
+<h3 data-lang="ur" class="lang-hidden">سیکھنے کے نتائج:</h3>
+
+<ul>
+  <li data-lang="en">Understanding waveform parameters: amplitude, frequency, phase, duty cycle.</li>
+  <li data-lang="hi" class="lang-hidden">वेवफॉर्म पैरामीटर की समझ: एम्प्लिट्यूड, फ्रीक्वेंसी, फेज़, ड्यूटी सायकल।</li>
+  <li data-lang="ur" class="lang-hidden">ویوفارم کے پیرا میٹرز کی سمجھ: ایمپلیٹیوڈ، فریکوئنسی، فیز، ڈیوٹی سائیکل۔</li>
+
+  <li data-lang="en">Hands-on exposure to signal generation and measurement equipment.</li>
+  <li data-lang="hi" class="lang-hidden">सिग्नल जनरेशन और मापन उपकरणों का व्यावहारिक अनुभव।</li>
+  <li data-lang="ur" class="lang-hidden">سگنل جنریشن اور پیمائش کے آلات کا عملی تجربہ۔</li>
+
+  <li data-lang="en">Confidence in probing, grounding, and interpreting real-time data.</li>
+  <li data-lang="hi" class="lang-hidden">प्रोबिंग, ग्राउंडिंग और रीयल-टाइम डेटा की व्याख्या में आत्मविश्वास।</li>
+  <li data-lang="ur" class="lang-hidden">پروبنگ، گراؤنڈنگ اور ریئل ٹائم ڈیٹا کی تشریح میں اعتماد۔</li>
+
+  <li data-lang="en">Design and validation of analog/digital circuits using test signals.</li>
+  <li data-lang="hi" class="lang-hidden">टेस्ट सिग्नल का उपयोग कर एनालॉग/डिजिटल सर्किट का डिज़ाइन और सत्यापन।</li>
+  <li data-lang="ur" class="lang-hidden">ٹیسٹ سگنلز کے ذریعے اینالاگ/ڈیجیٹل سرکٹس کا ڈیزائن اور تصدیق۔</li>
+
+  <li data-lang="en">Safe and practical experience in an electronics lab setting.</li>
+  <li data-lang="hi" class="lang-hidden">इलेक्ट्रॉनिक्स लैब में सुरक्षित और व्यावहारिक अनुभव।</li>
+  <li data-lang="ur" class="lang-hidden">الیکٹرانکس لیب میں محفوظ اور عملی تجربہ۔</li>
+</ul>
+
+
+  </section>
+
+  <section>
+    <h2 data-lang="en">Digital Storage Oscilloscope (ME4064C)</h2>
+<h2 data-lang="hi" class="lang-hidden">डिजिटल स्टोरेज ऑस्सिलोस्कोप (ME4064C)</h2>
+<h2 data-lang="ur" class="lang-hidden">ڈیجیٹل اسٹوریج اوسیلوسکوپ (ME4064C)</h2>
+<img src="imgsource" alt="Digital Storage Oscilloscope (ME4064C)" class="image-animated">
+
+<h3 data-lang="en">Technical Specifications</h3>
+<h3 data-lang="hi" class="lang-hidden">तकनीकी विनिर्देश</h3>
+<h3 data-lang="ur" class="lang-hidden">تکنیکی وضاحتیں</h3>
+
+<p data-lang="en">
+  The ME4064C is a 4-channel digital storage oscilloscope with 60 MHz analog bandwidth and up to 1 GSa/s sampling rate. It typically features 8-bit vertical resolution and a memory depth of several million samples. Each input channel has 1 MΩ impedance with ~10 pF capacitance, and a maximum input of about ±40 V peak. It offers a wide range of vertical settings (e.g. 5 mV/div to 5 V/div) and timebase settings (from a few ns/div to seconds/div), along with common trigger modes (edge, pulse, video, etc.).
+</p>
+
+<p data-lang="hi" class="lang-hidden">
+  ME4064C एक 4-चैनल डिजिटल स्टोरेज ऑस्सिलोस्कोप है जिसमें 60 MHz एनालॉग बैंडविड्थ और अधिकतम 1 GSa/s सैंपलिंग दर होती है। इसमें आमतौर पर 8-बिट वर्टिकल रेजोल्यूशन और कई मिलियन सैंपल्स की मेमोरी गहराई होती है। प्रत्येक इनपुट चैनल में 1 MΩ प्रतिबाधा और लगभग 10 pF धारिता होती है, तथा अधिकतम ±40 V पीक इनपुट को सपोर्ट करता है। यह वर्टिकल सेटिंग्स (जैसे 5 mV/div से 5 V/div) और टाइमबेस सेटिंग्स (कुछ ns/div से लेकर सेकंड्स/div तक) की विस्तृत श्रृंखला प्रदान करता है, साथ ही सामान्य ट्रिगर मोड्स (एज, पल्स, वीडियो आदि) भी शामिल हैं।
+</p>
+
+<p data-lang="ur" class="lang-hidden">
+  ME4064C ایک 4-چینل ڈیجیٹل اسٹوریج اوسیلوسکوپ ہے جس میں 60 MHz اینالاگ بینڈوڈتھ اور زیادہ سے زیادہ 1 GSa/s سیمپلنگ ریٹ ہوتی ہے۔ یہ عموماً 8-بٹ ورٹیکل ریزولوشن اور کئی ملین سیمپلز کی میموری ڈیپتھ کے ساتھ آتا ہے۔ ہر ان پٹ چینل میں 1 MΩ مزاحمت اور تقریباً 10 pF کیپیسٹینس ہوتی ہے، اور زیادہ سے زیادہ ±40 V پیک ان پٹ سپورٹ کرتا ہے۔ یہ ورٹیکل سیٹنگز (مثلاً 5 mV/div سے 5 V/div تک) اور ٹائم بیس سیٹنگز (چند ns/div سے لے کر سیکنڈز/div تک) کی وسیع رینج فراہم کرتا ہے، نیز عام ٹرگر موڈز (ایج، پلس، ویڈیو وغیرہ) بھی دستیاب ہیں۔
+</p>
+
+    <ul data-lang="en">
+  <li><strong>Channels:</strong> 4 analog input channels (plus an external trigger input).</li>
+  <li><strong>Bandwidth:</strong> 60 MHz (–3 dB).</li>
+  <li><strong>Sample Rate:</strong> Up to 1 GSa/s per channel (when a single channel is used).</li>
+  <li><strong>Input Impedance:</strong> 1 MΩ ∥ ~10 pF per channel (standard probe input).</li>
+  <li><strong>Input Range:</strong> ±40 V peak (max input).</li>
+  <li><strong>Vertical Sensitivity:</strong> ~5 mV/div to 5 V/div.</li>
+  <li><strong>Vertical Resolution:</strong> 8 bits (typical).</li>
+  <li><strong>Timebase:</strong> From ~5 ns/div up to several seconds/div.</li>
+  <li><strong>Memory Depth:</strong> Typically a few million samples per channel.</li>
+  <li><strong>Display:</strong> Built-in color LCD for waveforms and menus.</li>
+  <li><strong>Measurement:</strong> Automatic measurements (frequency, amplitude, etc.) and FFT math functionality.</li>
+</ul>
+
+<ul data-lang="hi" class="lang-hidden">
+  <li><strong>चैनल:</strong> 4 एनालॉग इनपुट चैनल (साथ ही एक एक्सटर्नल ट्रिगर इनपुट)।</li>
+  <li><strong>बैंडविड्थ:</strong> 60 MHz (–3 dB)।</li>
+  <li><strong>सैंपल दर:</strong> प्रत्येक चैनल के लिए अधिकतम 1 GSa/s (जब एक चैनल उपयोग किया जाए)।</li>
+  <li><strong>इनपुट प्रतिबाधा:</strong> प्रति चैनल 1 MΩ ∥ ~10 pF (मानक प्रोब इनपुट)।</li>
+  <li><strong>इनपुट रेंज:</strong> ±40 V पीक (अधिकतम इनपुट)।</li>
+  <li><strong>वर्टिकल सेंसिटिविटी:</strong> ~5 mV/div से 5 V/div तक।</li>
+  <li><strong>वर्टिकल रेजोल्यूशन:</strong> 8-बिट (सामान्य)।</li>
+  <li><strong>टाइमबेस:</strong> ~5 ns/div से लेकर कई सेकंड्स/div तक।</li>
+  <li><strong>मेमोरी गहराई:</strong> आमतौर पर प्रति चैनल कुछ मिलियन सैंपल्स।</li>
+  <li><strong>डिस्प्ले:</strong> वेवफॉर्म और मेनू के लिए इनबिल्ट कलर LCD।</li>
+  <li><strong>माप:</strong> स्वचालित माप (फ्रीक्वेंसी, एम्प्लिट्यूड आदि) और FFT गणनात्मक कार्यक्षमता।</li>
+</ul>
+
+<ul data-lang="ur" class="lang-hidden">
+  <li><strong>چینلز:</strong> 4 اینالاگ ان پٹ چینلز (اور ایک اضافی ٹرگر ان پٹ)۔</li>
+  <li><strong>بینڈوڈتھ:</strong> 60 MHz (–3 dB)۔</li>
+  <li><strong>سیمپل ریٹ:</strong> فی چینل زیادہ سے زیادہ 1 GSa/s (جب صرف ایک چینل استعمال ہو)۔</li>
+  <li><strong>ان پٹ امپیڈینس:</strong> فی چینل 1 MΩ ∥ ~10 pF (معیاری پروب ان پٹ)۔</li>
+  <li><strong>ان پٹ رینج:</strong> ±40 V پیک (زیادہ سے زیادہ ان پٹ)۔</li>
+  <li><strong>ورٹیکل حساسیت:</strong> ~5 mV/div سے 5 V/div تک۔</li>
+  <li><strong>ورٹیکل ریزولوشن:</strong> 8 بٹ (عام طور پر)۔</li>
+  <li><strong>ٹائم بیس:</strong> ~5 ns/div سے لے کر کئی سیکنڈز/div تک۔</li>
+  <li><strong>میموری گہرائی:</strong> عام طور پر فی چینل چند ملین سیمپلز۔</li>
+  <li><strong>ڈسپلے:</strong> ویوفارمز اور مینو کے لیے بلٹ اِن کلر LCD۔</li>
+  <li><strong>ماپ:</strong> خودکار ماپ (فریکوئنسی، ایمپلیٹیوڈ وغیرہ) اور FFT میتھ فنکشن۔</li>
+</ul>
+
+<ul data-lang="en">
+</ul>
+<h3 data-lang="en">Usage Instructions</h3>
+<p data-lang="en">To use the oscilloscope, follow these steps:</p>
+
+<h3 data-lang="hi" class="lang-hidden">उपयोग निर्देश</h3>
+<p data-lang="hi" class="lang-hidden">ऑस्सिलोस्कोप का उपयोग करने के लिए निम्न चरणों का पालन करें:</p>
+
+<h3 data-lang="ur" class="lang-hidden">استعمال کے طریقہ کار</h3>
+<p data-lang="ur" class="lang-hidden">آسلسکوپ استعمال کرنے کے لیے ان مراحل پر عمل کریں:</p>
+<ol data-lang="en">
+  <li>Attach a probe to an input channel (e.g. CH1) and connect its ground clip to the circuit ground reference. First use the probe compensation signal on the scope to adjust the probe for a flat response.</li>
+  <li>Power on the scope. Select the input coupling (AC/DC/GND) as needed. AC coupling blocks DC offset; DC coupling shows all components.</li>
+  <li>Adjust the vertical scale (Volts/Div) so the signal fills most of the screen height. Adjust the horizontal scale (Time/Div) to display a few cycles of the waveform.</li>
+  <li>Set the trigger mode (e.g. Edge trigger on rising/falling) and level so that the waveform is stable on the display. Use “Auto” or “Normal” modes to continuously refresh the waveform, or “Single” to capture a one-shot event.</li>
+  <li>Use the position knobs to center the waveform vertically and horizontally. Press “Run/Stop” to freeze the display on a waveform. Use cursors or the measurement menu to read frequency, period, amplitude, etc.</li>
+  <li>If available, press “Auto Set” or “Default” to let the scope automatically choose initial settings based on the input signal.</li>
+</ol>
+
+<ol data-lang="hi" class="lang-hidden">
+  <li>एक जांच (probe) को एक इनपुट चैनल (जैसे CH1) से जोड़ें और उसके ग्राउंड क्लिप को सर्किट के ग्राउंड से जोड़ें। पहले जांच के प्रतिक्रिया को समतल करने के लिए स्कोप पर जांच समायोजन सिग्नल का उपयोग करें।</li>
+  <li>स्कोप को चालू करें। इनपुट कपलिंग (AC/DC/GND) को आवश्यकतानुसार चुनें। AC कपलिंग DC ऑफसेट को ब्लॉक करता है; DC कपलिंग सभी घटकों को दिखाता है।</li>
+  <li>वर्टिकल स्केल (Volts/Div) को समायोजित करें ताकि सिग्नल स्क्रीन की ऊंचाई को भर सके। क्षैतिज स्केल (Time/Div) को समायोजित करें ताकि तरंग का कुछ चक्र दिख सके।</li>
+  <li>ट्रिगर मोड (जैसे राइज़िंग/फॉलिंग एज ट्रिगर) और स्तर सेट करें ताकि तरंग स्क्रीन पर स्थिर दिखाई दे। "Auto" या "Normal" मोड का उपयोग करके तरंग को लगातार रीफ्रेश करें, या "Single" का उपयोग करके एक बार की घटना को कैप्चर करें।</li>
+  <li>तरंग को लंबवत और क्षैतिज रूप से केंद्र में रखने के लिए पोजीशन नॉब्स का उपयोग करें। "Run/Stop" दबाकर स्क्रीन पर तरंग को फ्रीज़ करें। फ्रीक्वेंसी, पीरियड, एम्प्लीट्यूड आदि को पढ़ने के लिए कर्सर या मापन मेनू का उपयोग करें।</li>
+  <li>यदि उपलब्ध हो, तो “Auto Set” या “Default” दबाएं ताकि स्कोप इनपुट सिग्नल के आधार पर स्वचालित रूप से प्रारंभिक सेटिंग्स चुन सके।</li>
+</ol>
+
+<ol data-lang="ur" class="lang-hidden">
+  <li>ایک پروب کو ان پٹ چینل (مثلاً CH1) سے جوڑیں اور اس کا گراؤنڈ کلپ سرکٹ کے گراؤنڈ ریفرنس سے جوڑیں۔ پہلے پروب کمپنسیشن سگنل کا استعمال کریں تاکہ پروب کا ردعمل درست کیا جا سکے۔</li>
+  <li>آسلسکوپ کو آن کریں۔ ان پٹ کپّلنگ (AC/DC/GND) کو ضرورت کے مطابق منتخب کریں۔ AC کپّلنگ DC آفسیٹ کو روکتا ہے؛ DC کپّلنگ تمام اجزاء کو دکھاتا ہے۔</li>
+  <li>ورٹیکل اسکیل (Volts/Div) کو ایڈجسٹ کریں تاکہ سگنل اسکرین کی زیادہ تر اونچائی کو بھر دے۔ ہوریزونٹل اسکیل (Time/Div) کو ایڈجسٹ کریں تاکہ ویوفارم کے چند سائیکل ظاہر ہوں۔</li>
+  <li>ٹرگر موڈ (جیسے رائزنگ/فالنگ ایج ٹرگر) اور لیول سیٹ کریں تاکہ ویوفارم اسکرین پر مستحکم ہو۔ “Auto” یا “Normal” موڈ کا استعمال کریں تاکہ ویوفارم مسلسل تازہ ہوتی رہے، یا “Single” کا استعمال کر کے ایک وقتی واقعہ کو کیپچر کریں۔</li>
+  <li>پوزیشن نوبز کا استعمال کر کے ویوفارم کو عمودی اور افقی طور پر مرکز کریں۔ "Run/Stop" دباکر ویوفارم کو فریز کریں۔ فریکوئنسی، پیریڈ، ایمپلیٹیوڈ وغیرہ کو پڑھنے کے لیے کرسرز یا میجرمنٹ مینو استعمال کریں۔</li>
+  <li>اگر دستیاب ہو، تو “Auto Set” یا “Default” دبائیں تاکہ آسلسکوپ ان پٹ سگنل کی بنیاد پر ابتدائی سیٹنگز خودکار طور پر منتخب کر سکے۔</li>
+</ol>
+<h3 data-lang="en">Safety Precautions</h3>
+<h3 data-lang="hi" class="lang-hidden">सुरक्षा सावधानियाँ</h3>
+<h3 data-lang="ur" class="lang-hidden">حفاظتی احتیاطی تدابیر</h3>
+
+<ul data-lang="en">
+  <li>Always connect the oscilloscope’s chassis ground (via the power cord) to earth ground. The probe ground clips and chassis are earth-referenced, so ensure the outlet ground pin is used.</li>
+  <li>Never ground a probe clip to a voltage point that is not at circuit ground potential. Doing so can create a short through the scope and can be dangerous.</li>
+  <li>Do not exceed the maximum input rating of the scope (about ±40 V peak for this model). Use an appropriate high-voltage or attenuating probe if measuring higher voltages.</li>
+  <li>Avoid touching exposed conductors when probing. Use one hand or keep one hand behind your back to minimize current path through your body.</li>
+  <li>Power off and discharge the device under test before connecting probes when possible. Work in a dry area and use insulating mats for high-voltage measurements.</li>
+  <li>Ensure adequate ventilation around the oscilloscope. Operate within the specified ambient temperature range (usually 0–50 °C).</li>
+</ul>
+
+<ul data-lang="hi" class="lang-hidden">
+  <li>ऑस्सिलोस्कोप के चेसिस ग्राउंड (पावर कॉर्ड के माध्यम से) को हमेशा अर्थ ग्राउंड से जोड़ें। जांच के ग्राउंड क्लिप और चेसिस अर्थ-रेफरेंस्ड होते हैं, इसलिए सुनिश्चित करें कि आउटलेट का ग्राउंड पिन उपयोग में है।</li>
+  <li>कभी भी जांच के ग्राउंड क्लिप को उस वोल्टेज बिंदु से न जोड़ें जो सर्किट ग्राउंड पोटेंशियल पर नहीं है। ऐसा करने से स्कोप में शॉर्ट हो सकता है और यह खतरनाक हो सकता है।</li>
+  <li>स्कोप के अधिकतम इनपुट रेटिंग (इस मॉडल के लिए लगभग ±40 V पीक) से अधिक न जाएँ। उच्च वोल्टेज मापते समय उपयुक्त हाई-वोल्टेज या एटेन्युएटिंग जांच का उपयोग करें।</li>
+  <li>प्रोब करते समय खुले कंडक्टर को छूने से बचें। केवल एक हाथ का उपयोग करें या एक हाथ पीठ के पीछे रखें ताकि आपके शरीर में करंट का रास्ता न्यूनतम हो।</li>
+  <li>जहाँ संभव हो, प्रोब जोड़ने से पहले परीक्षण डिवाइस को पावर ऑफ करें और डिस्चार्ज करें। सूखे क्षेत्र में काम करें और उच्च वोल्टेज माप के लिए इंसुलेटिंग मैट का उपयोग करें।</li>
+  <li>ऑस्सिलोस्कोप के चारों ओर पर्याप्त वेंटिलेशन सुनिश्चित करें। निर्दिष्ट परिवेश तापमान सीमा (आमतौर पर 0–50 °C) के भीतर ही संचालित करें।</li>
+</ul>
+
+<ul data-lang="ur" class="lang-hidden">
+  <li>ہمیشہ آوسلسکوپ کے چیسس گراؤنڈ (پاور کورڈ کے ذریعے) کو زمین سے گراؤنڈ کریں۔ پروب کے گراؤنڈ کلپس اور چیسس زمین سے مربوط ہوتے ہیں، اس لیے یقینی بنائیں کہ آؤٹ لیٹ کا گراؤنڈ پن استعمال ہو رہا ہے۔</li>
+  <li>کبھی بھی پروب کلپ کو کسی ایسے وولٹیج پوائنٹ سے گراؤنڈ نہ کریں جو سرکٹ گراؤنڈ پوٹینشل پر نہ ہو۔ ایسا کرنے سے آوسلسکوپ کے ذریعے شارٹ سرکٹ ہو سکتا ہے اور یہ خطرناک ہو سکتا ہے۔</li>
+  <li>آوسلسکوپ کی زیادہ سے زیادہ ان پٹ ریٹنگ (اس ماڈل کے لیے تقریباً ±40 V پیِک) سے تجاوز نہ کریں۔ زیادہ وولٹیج کی پیمائش کے لیے مناسب ہائی وولٹیج یا ایٹنویٹنگ پروب استعمال کریں۔</li>
+  <li>پروب کرتے وقت ننگے کنڈکٹرز کو چھونے سے گریز کریں۔ ایک ہاتھ استعمال کریں یا ایک ہاتھ اپنی پیٹھ کے پیچھے رکھیں تاکہ جسم کے ذریعے کرنٹ کا راستہ کم ہو۔</li>
+  <li>اگر ممکن ہو تو پروب کو جوڑنے سے پہلے ٹیسٹ کیے جانے والے آلے کو بند کریں اور ڈسچارج کریں۔ خشک جگہ میں کام کریں اور ہائی وولٹیج پیمائش کے لیے انسولیٹنگ میٹ استعمال کریں۔</li>
+  <li>آوسلسکوپ کے آس پاس مناسب وینٹیلیشن کو یقینی بنائیں۔ مخصوص درجہ حرارت کی حد (عام طور پر 0–50 °C) کے اندر کام کریں۔</li>
+</ul>
+<h3 data-lang="en">Example Applications</h3>
+<h3 data-lang="hi" class="lang-hidden">उदाहरण अनुप्रयोग</h3>
+<h3 data-lang="ur" class="lang-hidden">مثالی اطلاقات</h3>
+
+<ul data-lang="en">
+  <li><strong>Signal Analysis:</strong> Measuring waveforms such as audio signals or sensor outputs (e.g. a 1 kHz sine wave) to verify amplitude and frequency.</li>
+  <li><strong>Digital Debugging:</strong> Observing logic or pulse signals (from microcontrollers, digital circuits) to check timing, duty cycle, and noise. (If available, use digital probe modes or external logic analyzers.)</li>
+  <li><strong>Power Supply Testing:</strong> Checking DC supply ripple or transient responses when a circuit is powered on or off.</li>
+  <li><strong>Transient Capture:</strong> Using single-shot capture to record rare events or glitches (e.g. switch bounce, spike on a line).</li>
+  <li><strong>Educational Labs:</strong> Teaching experiments like verifying the output of a function generator, observing filter behavior, or analyzing periodic signals.</li>
+</ul>
+
+<ul data-lang="hi" class="lang-hidden">
+  <li><strong>सिग्नल विश्लेषण:</strong> वेवफॉर्म जैसे ऑडियो सिग्नल या सेंसर आउटपुट (जैसे 1 kHz साइन वेव) को मापना ताकि आयाम और आवृत्ति की पुष्टि की जा सके।</li>
+  <li><strong>डिजिटल डिबगिंग:</strong> लॉजिक या पल्स सिग्नलों (माइक्रोकंट्रोलर, डिजिटल सर्किट से) को देखना ताकि टाइमिंग, ड्यूटी साइकिल और शोर की जांच की जा सके। (यदि उपलब्ध हो, तो डिजिटल प्रोब मोड या बाहरी लॉजिक एनालाइज़र का उपयोग करें।)</li>
+  <li><strong>पावर सप्लाई परीक्षण:</strong> जब सर्किट चालू या बंद किया जाता है तो डीसी सप्लाई रिपल या ट्रांज़िएंट रिस्पॉन्स की जांच करना।</li>
+  <li><strong>क्षणिक कैप्चर:</strong> दुर्लभ घटनाओं या गड़बड़ियों (जैसे स्विच बाउंस, लाइन पर स्पाइक) को रिकॉर्ड करने के लिए सिंगल-शॉट कैप्चर का उपयोग करना।</li>
+  <li><strong>शैक्षणिक प्रयोगशालाएँ:</strong> प्रयोगों को सिखाना जैसे फंक्शन जनरेटर का आउटपुट जांचना, फ़िल्टर व्यवहार देखना, या आवधिक सिग्नलों का विश्लेषण करना।</li>
+</ul>
+
+<ul data-lang="ur" class="lang-hidden">
+  <li><strong>سگنل تجزیہ:</strong> ویوفارمز جیسے آڈیو سگنلز یا سینسر آؤٹ پٹس (مثلاً 1 کلو ہرٹز سائن ویو) کی پیمائش کرنا تاکہ ایمپلی ٹیوڈ اور فریکوئنسی کی تصدیق ہو سکے۔</li>
+  <li><strong>ڈیجیٹل ڈیبگنگ:</strong> لاجک یا پلس سگنلز (مائیکرو کنٹرولرز، ڈیجیٹل سرکٹس سے) کا مشاہدہ کرنا تاکہ وقت، ڈیوٹی سائیکل، اور شور کی جانچ ہو سکے۔ (اگر دستیاب ہو، تو ڈیجیٹل پروب موڈز یا بیرونی لاجک اینالائزرز استعمال کریں۔)</li>
+  <li><strong>پاور سپلائی ٹیسٹنگ:</strong> جب سرکٹ آن یا آف ہو، تو ڈی سی سپلائی کی ریپل یا عارضی ردعمل کی جانچ کریں۔</li>
+  <li><strong>عارضی کیپچر:</strong> نایاب واقعات یا خرابیوں (مثلاً سوئچ باؤنس، لائن پر اسپائک) کو ریکارڈ کرنے کے لیے سنگل شاٹ کیپچر استعمال کریں۔</li>
+  <li><strong>تعلیمی تجربہ گاہیں:</strong> تجربات کی تعلیم دینا جیسے فنکشن جنریٹر کا آؤٹ پٹ چیک کرنا، فلٹر کا رویہ دیکھنا، یا متواتر سگنلز کا تجزیہ کرنا۔</li>
+</ul>
+
+
+  </section>
+
+  <section>
+
+    <h2 data-lang="en">DDS Function Generator (ME1060)</h2>
+<h2 data-lang="hi" class="lang-hidden">डीडीएस फंक्शन जेनरेटर (ME1060)</h2>
+<h2 data-lang="ur" class="lang-hidden">ڈی ڈی ایس فنکشن جنریٹر (ME1060)</h2>
+
+<img src="imagesource" alt="DDS Function Generator (ME1060)" class="image-animated">
+
+    <h3 data-lang="en">Technical Specifications</h3>
+<h3 data-lang="hi" class="lang-hidden">तकनीकी विनिर्देश</h3>
+<h3 data-lang="ur" class="lang-hidden">تکنیکی خصوصیات</h3>
+
+<p data-lang="en">
+  The ME1060 is a dual-channel DDS (Direct Digital Synthesis) function generator with a maximum output frequency of 60 MHz. It can generate standard waveforms (sine, square, triangle, ramp, pulse, and noise) as well as a fixed DC level. The frequency is set with very fine resolution (down to 1 μHz steps) across the range. The internal DAC runs at 250 MSa/s (14-bit resolution), enabling precise waveform generation. Each channel operates independently, and the outputs can drive either high-impedance or 50 Ω loads (with appropriate setting). Typical output amplitude is up to ~1 V<sub>pp</sub> into a high-impedance load.
+</p>
+
+<p data-lang="hi" class="lang-hidden">
+  ME1060 एक ड्यूल-चैनल DDS (डायरेक्ट डिजिटल सिथेसिस) फंक्शन जनरेटर है जिसकी अधिकतम आउटपुट फ़्रीक्वेंसी 60 MHz है। यह मानक तरंगरूप (साइन, स्क्वायर, ट्रायंगल, रैम्प, पल्स और नॉइज़) के साथ-साथ एक स्थिर DC स्तर उत्पन्न कर सकता है। फ्रीक्वेंसी को बहुत ही सूक्ष्म रेजोल्यूशन (1 μHz तक) में सेट किया जा सकता है। इसका इंटरनल DAC 250 MSa/s पर चलता है (14-बिट रेजोल्यूशन के साथ), जिससे सटीक वेवफॉर्म जनरेशन संभव होती है। प्रत्येक चैनल स्वतंत्र रूप से कार्य करता है और आउटपुट को हाई-इम्पीडेंस या 50 Ω लोड (उचित सेटिंग के साथ) ड्राइव कर सकता है। सामान्य आउटपुट एम्प्लीट्यूड ~1 V<sub>pp</sub> तक होती है।
+</p>
+
+<p data-lang="ur" class="lang-hidden">
+  ME1060 ایک ڈوئل چینل DDS (ڈائریکٹ ڈیجیٹل سنتھیسس) فنکشن جنریٹر ہے جس کی زیادہ سے زیادہ آؤٹ پٹ فریکوئنسی 60 MHz ہے۔ یہ معیاری ویوفارمز (سائن، اسکوائر، ٹرائینگل، ریمپ، پلس اور شور) کے ساتھ ساتھ ایک مستقل DC سطح بھی پیدا کر سکتا ہے۔ فریکوئنسی کو بہت باریک درستی (1 μHz تک کے قدموں) کے ساتھ سیٹ کیا جا سکتا ہے۔ اندرونی DAC 250 MSa/s پر (14-بٹ ریزولوشن کے ساتھ) چلتا ہے، جو کہ درست ویوفارم جنریشن ممکن بناتا ہے۔ ہر چینل آزادانہ طور پر کام کرتا ہے، اور آؤٹ پٹس کو ہائی امپیڈینس یا 50 Ω لوڈز (مناسب سیٹنگ کے ساتھ) پر چلایا جا سکتا ہے۔ عام آؤٹ پٹ ایمپلیٹیوڈ ~1 V<sub>pp</sub> تک ہوتی ہے۔
+</p>
+<ul>
+  <li>
+    <strong data-lang="en">Channels:</strong> 
+    <span data-lang="en">2 independent outputs, each with its own amplitude and frequency controls.</span>
+    <span data-lang="hi" class="lang-hidden">2 स्वतंत्र आउटपुट, प्रत्येक में अपनी स्वयं की आयाम और आवृत्ति नियंत्रण होते हैं।</span>
+    <span data-lang="ur" class="lang-hidden">2 آزاد آؤٹ پٹ، ہر ایک کی اپنی ایمپلیٹیوڈ اور فریکوئنسی کنٹرول ہوتی ہے۔</span>
+  </li>
+
+  <li>
+    <strong data-lang="en">Frequency Range:</strong> 
+    <span data-lang="en">0.000001 Hz to 60 MHz (with 1 μHz resolution).</span>
+    <span data-lang="hi" class="lang-hidden">0.000001 Hz से 60 MHz तक (1 μHz रिज़ोल्यूशन के साथ)।</span>
+    <span data-lang="ur" class="lang-hidden">0.000001 Hz سے 60 MHz تک (1 μHz ریزولوشن کے ساتھ)۔</span>
+  </li>
+
+  <li>
+    <strong data-lang="en">Waveform Types:</strong> 
+    <span data-lang="en">Sine, square, triangle, ramp, pulse (with adjustable duty cycle), noise, and DC output.</span>
+    <span data-lang="hi" class="lang-hidden">साइन, स्क्वायर, ट्रायंगल, रैम्प, पल्स (समायोज्य ड्यूटी साइकल के साथ), नॉइज़ और DC आउटपुट।</span>
+    <span data-lang="ur" class="lang-hidden">سائن، اسکوائر، ٹرائینگل، ریمپ، پلس (ایڈجسٹ ایبل ڈیوٹی سائیکل کے ساتھ)، شور، اور DC آؤٹ پٹ۔</span>
+  </li>
+
+  <li>
+    <strong data-lang="en">Amplitude Range:</strong> 
+    <span data-lang="en">0 to ~1 V<sub>pp</sub> (when unloaded) per channel. Offset adjustment allows adding a DC level.</span>
+    <span data-lang="hi" class="lang-hidden">0 से ~1 V<sub>pp</sub> (अनलोडेड स्थिति में) प्रति चैनल। ऑफसेट समायोजन DC स्तर जोड़ने की अनुमति देता है।</span>
+    <span data-lang="ur" class="lang-hidden">0 سے ~1 V<sub>pp</sub> (غیر لوڈ شدہ) فی چینل۔ آفسیٹ ایڈجسٹمنٹ DC لیول شامل کرنے کی اجازت دیتا ہے۔</span>
+  </li>
+
+  <li>
+    <strong data-lang="en">Modulation:</strong> 
+    <span data-lang="en">Supports AM, FM, PM, ASK, FSK, PSK, and PWM on each channel. Can also output bursts and sweeps.</span>
+    <span data-lang="hi" class="lang-hidden">हर चैनल पर AM, FM, PM, ASK, FSK, PSK और PWM का समर्थन करता है। यह बर्स्ट और स्वीप आउटपुट भी कर सकता है।</span>
+    <span data-lang="ur" class="lang-hidden">ہر چینل پر AM، FM، PM، ASK، FSK، PSK اور PWM کو سپورٹ کرتا ہے۔ یہ برَسٹ اور سویپ آؤٹ پٹ بھی دے سکتا ہے۔</span>
+  </li>
+
+  <li>
+    <strong data-lang="en">Arbitrary Waveforms:</strong> 
+    <span data-lang="en">Built-in memory for user-defined waveforms (e.g. up to 1 million points in arb mode).</span>
+    <span data-lang="hi" class="lang-hidden">यूज़र-परिभाषित वेवफॉर्म के लिए बिल्ट-इन मेमोरी (जैसे कि आर्ब मोड में 1 मिलियन पॉइंट्स तक)।</span>
+    <span data-lang="ur" class="lang-hidden">یوزر کی طرف سے متعین کردہ ویوفارمز کے لیے بلٹ-ان میموری (مثلاً آرب موڈ میں 1 ملین پوائنٹس تک)۔</span>
+  </li>
+
+  <li>
+    <strong data-lang="en">Display/Interface:</strong> 
+    <span data-lang="en">Color LCD with keypad and knob for control. USB (and optionally LAN) interfaces allow PC control.</span>
+    <span data-lang="hi" class="lang-hidden">नियंत्रण के लिए कीपैड और नॉब के साथ रंगीन LCD। USB (और वैकल्पिक रूप से LAN) इंटरफेस PC नियंत्रण की अनुमति देते हैं।</span>
+    <span data-lang="ur" class="lang-hidden">رنگین LCD جس کے ساتھ کی پیڈ اور کنٹرول نوب ہو۔ USB (اور اختیاری طور پر LAN) انٹرفیسز PC کنٹرول کی اجازت دیتے ہیں۔</span>
+  </li>
+</ul>
+    <h3 data-lang="en">Usage Instructions</h3>
+<h3 data-lang="hi" class="lang-hidden">उपयोग निर्देश</h3>
+<h3 data-lang="ur" class="lang-hidden">استعمال کی ہدایات</h3>
+
+<p data-lang="en">To operate the function generator:</p>
+<p data-lang="hi" class="lang-hidden">फंक्शन जेनरेटर संचालित करने के लिए:</p>
+<p data-lang="ur" class="lang-hidden">فنکشن جنریٹر کو چلانے کے لیے:</p>
+
+<ol>
+  <li>
+    <span data-lang="en">Connect the output (CH1 or CH2) via the rear-panel BNC to the circuit or oscilloscope input. If driving 50 Ω loads (e.g. another instrument), set the generator’s output impedance to 50 Ω to get the correct amplitude.</span>
+    <span data-lang="hi" class="lang-hidden">आउटपुट (CH1 या CH2) को पीछे के पैनल BNC के माध्यम से सर्किट या ऑस्सिलोस्कोप इनपुट से कनेक्ट करें। यदि आप 50 Ω लोड चला रहे हैं (जैसे कोई अन्य उपकरण), तो सही आयाम प्राप्त करने के लिए जनरेटर का आउटपुट इम्पीडेंस 50 Ω पर सेट करें।</span>
+    <span data-lang="ur" class="lang-hidden">آؤٹ پٹ (CH1 یا CH2) کو ریئر پینل BNC کے ذریعے سرکٹ یا آوسیلو سکوپ ان پٹ سے جوڑیں۔ اگر 50 Ω لوڈ چلا رہے ہوں (مثلاً دوسرا آلہ)، تو درست ایمپلیٹیوڈ حاصل کرنے کے لیے جنریٹر کی آؤٹ پٹ امپیڈینس کو 50 Ω پر سیٹ کریں۔</span>
+  </li>
+
+  <li>
+    <span data-lang="en">Turn on the generator. Use the waveform selection buttons or menu to choose the desired shape (e.g. sine, square). Enter the frequency and amplitude using the keypad or rotary knob. The values will be displayed on the screen.</span>
+    <span data-lang="hi" class="lang-hidden">जनरेटर चालू करें। वांछित वेवफॉर्म (जैसे साइन, स्क्वायर) चुनने के लिए बटन या मेनू का उपयोग करें। कीपैड या नॉब से आवृत्ति और आयाम दर्ज करें। ये मान स्क्रीन पर दिखेंगे।</span>
+    <span data-lang="ur" class="lang-hidden">جنریٹر کو آن کریں۔ مطلوبہ ویوفارم (جیسے سائن یا اسکوائر) منتخب کرنے کے لیے بٹن یا مینو کا استعمال کریں۔ کی پیڈ یا نوب سے فریکوئنسی اور ایمپلیٹیوڈ درج کریں۔ قدریں اسکرین پر ظاہر ہوں گی۔</span>
+  </li>
+
+  <li>
+    <span data-lang="en">Set the DC offset if needed. For example, to center a waveform around zero or add a bias. Verify the waveform on the oscilloscope to ensure correct frequency and amplitude.</span>
+    <span data-lang="hi" class="lang-hidden">यदि आवश्यक हो तो DC ऑफसेट सेट करें, जैसे वेवफॉर्म को शून्य के चारों ओर केंद्रित करने के लिए या बायस जोड़ने के लिए। सही आवृत्ति और आयाम सुनिश्चित करने के लिए वेवफॉर्म को ऑस्सिलोस्कोप पर जांचें।</span>
+    <span data-lang="ur" class="lang-hidden">اگر ضرورت ہو تو DC آفسیٹ سیٹ کریں، مثلاً ویوفارم کو صفر کے گرد مرکوز کرنے یا بایاس شامل کرنے کے لیے۔ صحیح فریکوئنسی اور ایمپلیٹیوڈ کی تصدیق کے لیے آوسیلو سکوپ پر ویوفارم کو چیک کریں۔</span>
+  </li>
+
+  <li>
+    <span data-lang="en">To use modulation or sweep, select the modulation menu. For example, choose FM and set a carrier and modulation frequency, or set up a frequency sweep range. Enable the burst mode to generate a specific number of cycles.</span>
+    <span data-lang="hi" class="lang-hidden">मॉडुलेशन या स्वीप का उपयोग करने के लिए, मॉडुलेशन मेनू चुनें। उदाहरण के लिए, FM चुनें और कैरियर तथा मॉडुलेशन आवृत्ति सेट करें, या एक स्वीप रेंज निर्धारित करें। बर्स्ट मोड सक्षम करें ताकि एक निश्चित संख्या में साइकिलें उत्पन्न की जा सकें।</span>
+    <span data-lang="ur" class="lang-hidden">ماڈیولیشن یا سویپ استعمال کرنے کے لیے، ماڈیولیشن مینو منتخب کریں۔ مثال کے طور پر، FM کا انتخاب کریں اور کیریئر اور ماڈیولیشن فریکوئنسی سیٹ کریں، یا فریکوئنسی سویپ رینج طے کریں۔ برَسٹ موڈ کو فعال کریں تاکہ مخصوص تعداد میں سائیکل پیدا کیے جا سکیں۔</span>
+  </li>
+
+  <li>
+    <span data-lang="en">Each channel can run independently. You could output a sine wave on CH1 and a square wave on CH2 at the same time. The generator can also internally modulate one channel with the other.</span>
+    <span data-lang="hi" class="lang-hidden">प्रत्येक चैनल स्वतंत्र रूप से काम कर सकता है। आप CH1 पर साइन वेव और CH2 पर स्क्वायर वेव एक साथ आउटपुट कर सकते हैं। जनरेटर एक चैनल को दूसरे से आंतरिक रूप से मॉड्यूलेट भी कर सकता है।</span>
+    <span data-lang="ur" class="lang-hidden">ہر چینل آزادانہ طور پر چل سکتا ہے۔ آپ CH1 پر سائن ویو اور CH2 پر اسکوائر ویو ایک ساتھ آؤٹ پٹ کر سکتے ہیں۔ جنریٹر ایک چینل کو دوسرے کے ساتھ اندرونی طور پر ماڈیولیٹ بھی کر سکتا ہے۔</span>
+  </li>
+
+  <li>
+    <span data-lang="en">When finished, disable outputs or set amplitude to zero before disconnecting. Save any custom waveform or setup if the instrument allows memory storage.</span>
+    <span data-lang="hi" class="lang-hidden">जब समाप्त हो जाए, तो आउटपुट को अक्षम करें या डिस्कनेक्ट करने से पहले आयाम को शून्य पर सेट करें। यदि उपकरण मेमोरी स्टोरेज की अनुमति देता है, तो कोई भी कस्टम वेवफॉर्म या सेटअप सहेजें।</span>
+    <span data-lang="ur" class="lang-hidden">جب مکمل ہو جائے تو آؤٹ پٹس کو غیر فعال کریں یا منقطع کرنے سے پہلے ایمپلیٹیوڈ کو صفر پر سیٹ کریں۔ اگر آلہ میموری اسٹوریج کی اجازت دیتا ہے، تو کوئی بھی کسٹم ویوفارم یا سیٹنگ محفوظ کریں۔</span>
+  </li>
+</ol>
+
+    <h3 data-lang="en">Safety Precautions</h3>
+<h3 data-lang="hi" class="lang-hidden">सुरक्षा सावधानियाँ</h3>
+<h3 data-lang="ur" class="lang-hidden">حفاظتی احتیاطی تدابیر</h3>
+
+<ul>
+  <li>
+    <span data-lang="en">Use the supplied grounded power cord and ensure the instrument is plugged into a properly earthed outlet. This equipment requires a protective earth for safe operation.</span>
+    <span data-lang="hi" class="lang-hidden">प्रदत्त ग्राउंडेड पावर कॉर्ड का उपयोग करें और सुनिश्चित करें कि उपकरण एक सही ढंग से अर्थ किए गए आउटलेट में प्लग किया गया है। इस उपकरण के सुरक्षित संचालन के लिए सुरक्षात्मक अर्थ आवश्यक है।</span>
+    <span data-lang="ur" class="lang-hidden">فراہم کردہ گراؤنڈڈ پاور کارڈ استعمال کریں اور اس بات کو یقینی بنائیں کہ آلہ مناسب طریقے سے اَرتھ شدہ آؤٹ لیٹ میں پلگ کیا گیا ہے۔ اس آلے کے محفوظ آپریشن کے لیے حفاظتی اَرتھ ضروری ہے۔</span>
+  </li>
+
+  <li>
+    <span data-lang="en">Do not short the output terminals together. Always connect the output to a load or high-impedance input. Shorting the output can damage the generator.</span>
+    <span data-lang="hi" class="lang-hidden">आउटपुट टर्मिनलों को एक साथ शॉर्ट न करें। आउटपुट को हमेशा लोड या उच्च प्रतिबाधा इनपुट से कनेक्ट करें। आउटपुट को शॉर्ट करना जनरेटर को नुकसान पहुँचा सकता है।</span>
+    <span data-lang="ur" class="lang-hidden">آؤٹ پٹ ٹرمینلز کو آپس میں شارٹ نہ کریں۔ آؤٹ پٹ کو ہمیشہ لوڈ یا ہائی امپیڈینس ان پٹ سے جوڑیں۔ آؤٹ پٹ کو شارٹ کرنا جنریٹر کو نقصان پہنچا سکتا ہے۔</span>
+  </li>
+
+  <li>
+    <span data-lang="en">Keep output levels within safe limits for the device under test. Do not exceed expected input ranges.</span>
+    <span data-lang="hi" class="lang-hidden">जांच किए जा रहे डिवाइस के लिए आउटपुट स्तरों को सुरक्षित सीमाओं के भीतर रखें। अपेक्षित इनपुट सीमा से अधिक न करें।</span>
+    <span data-lang="ur" class="lang-hidden">جس ڈیوائس کی جانچ ہو رہی ہو، اس کے لیے آؤٹ پٹ کی سطح کو محفوظ حد کے اندر رکھیں۔ متوقع ان پٹ رینج سے تجاوز نہ کریں۔</span>
+  </li>
+
+  <li>
+    <span data-lang="en">Avoid covering ventilation openings on the unit. Operate within the specified ambient conditions (usually 0–50 °C, &lt;80% humidity).</span>
+    <span data-lang="hi" class="lang-hidden">यूनिट के वेंटिलेशन उद्घाटनों को ढकने से बचें। निर्दिष्ट परिवेशीय परिस्थितियों (आमतौर पर 0–50 °C, <80% आर्द्रता) के भीतर संचालन करें।</span>
+    <span data-lang="ur" class="lang-hidden">یونٹ کے وینٹیلیشن اوپننگز کو ڈھانپنے سے گریز کریں۔ مخصوص ماحول کے حالات میں ہی اسے چلائیں (عام طور پر 0–50 °C، <80% نمی)۔</span>
+  </li>
+
+  <li>
+    <span data-lang="en">Power down the generator before rewiring or making connections. Use caution if mixing this generator output with other powered circuits.</span>
+    <span data-lang="hi" class="lang-hidden">रीवायरिंग या कनेक्शन बनाने से पहले जनरेटर को बंद कर दें। यदि आप इस जनरेटर आउटपुट को अन्य पावर्ड सर्किट्स के साथ जोड़ते हैं तो सावधानी बरतें।</span>
+    <span data-lang="ur" class="lang-hidden">دوبارہ وائرنگ یا کنکشن بنانے سے پہلے جنریٹر کو بند کر دیں۔ اگر اس جنریٹر کے آؤٹ پٹ کو دیگر پاورڈ سرکٹس کے ساتھ ملا رہے ہوں تو احتیاط برتیں۔</span>
+  </li>
+</ul>
+<h3 data-lang="en">Example Applications</h3>
+<h3 data-lang="hi" class="lang-hidden">उदाहरण अनुप्रयोग</h3>
+<h3 data-lang="ur" class="lang-hidden">مثالی اطلاقات</h3>
+
+<ul>
+  <li>
+    <strong data-lang="en">Test Signal Source:</strong>
+    <span data-lang="en">Providing known signals to test amplifiers, filters, or A/D converters. For instance, a 1 kHz sine to calibrate a circuit’s gain.</span>
+    <strong data-lang="hi" class="lang-hidden">परीक्षण संकेत स्रोत:</strong>
+    <span data-lang="hi" class="lang-hidden">एम्पलीफायर, फ़िल्टर या A/D कन्वर्टर का परीक्षण करने के लिए ज्ञात संकेत प्रदान करना। उदाहरण के लिए, किसी सर्किट के लाभ को कैलिब्रेट करने के लिए 1 kHz साइन वेव।</span>
+    <strong data-lang="ur" class="lang-hidden">ٹیسٹ سگنل ماخذ:</strong>
+    <span data-lang="ur" class="lang-hidden">ایمپلیفائرز، فلٹرز یا A/D کنورٹرز کو ٹیسٹ کرنے کے لیے معلوم سگنلز فراہم کرنا۔ مثال کے طور پر، کسی سرکٹ کے گین کو کیلبریٹ کرنے کے لیے 1 کلو ہرٹز سائن ویو۔</span>
+  </li>
+
+  <li>
+    <strong data-lang="en">Clock and Digital Signals:</strong>
+    <span data-lang="en">Generating square waves or pulses to drive or trigger digital circuits and microcontrollers (e.g. a 5 MHz clock signal).</span>
+    <strong data-lang="hi" class="lang-hidden">घड़ी और डिजिटल संकेत:</strong>
+    <span data-lang="hi" class="lang-hidden">डिजिटल सर्किट और माइक्रोकंट्रोलर को संचालित या ट्रिगर करने के लिए स्क्वायर वेव या पल्स उत्पन्न करना (जैसे 5 MHz की घड़ी संकेत)।</span>
+    <strong data-lang="ur" class="lang-hidden">کلاک اور ڈیجیٹل سگنلز:</strong>
+    <span data-lang="ur" class="lang-hidden">ڈیجیٹل سرکٹس اور مائیکرو کنٹرولرز کو چلانے یا متحرک کرنے کے لیے اسکوائر ویوز یا پلسز پیدا کرنا (مثال کے طور پر، 5 میگا ہرٹز کلاک سگنل)۔</span>
+  </li>
+
+  <li>
+    <strong data-lang="en">Modulation Experiments:</strong>
+    <span data-lang="en">Studying communication concepts by generating AM/FM/PM signals and observing them on a receiver or oscilloscope.</span>
+    <strong data-lang="hi" class="lang-hidden">मॉडुलेशन प्रयोग:</strong>
+    <span data-lang="hi" class="lang-hidden">AM/FM/PM संकेत उत्पन्न करके और उन्हें रिसीवर या ऑस्सिलोस्कोप पर देखकर संचार अवधारणाओं का अध्ययन करना।</span>
+    <strong data-lang="ur" class="lang-hidden">ماڈیولیشن تجربات:</strong>
+    <span data-lang="ur" class="lang-hidden">AM/FM/PM سگنلز پیدا کر کے اور انہیں ریسیور یا اوسیلوسکوپ پر دیکھ کر مواصلاتی تصورات کا مطالعہ کرنا۔</span>
+  </li>
+
+  <li>
+    <strong data-lang="en">Frequency Sweeps:</strong>
+    <span data-lang="en">Characterizing resonant circuits or filters by sweeping frequency and observing response (useful in filter design labs).</span>
+    <strong data-lang="hi" class="lang-hidden">फ्रीक्वेंसी स्वीप:</strong>
+    <span data-lang="hi" class="lang-hidden">गूंज सर्किट या फ़िल्टर की विशेषताओं को जानने के लिए आवृत्ति को स्वीप करना और प्रतिक्रिया का निरीक्षण करना (फ़िल्टर डिज़ाइन प्रयोगशालाओं में उपयोगी)।</span>
+    <strong data-lang="ur" class="lang-hidden">فریکوئنسی سویپ:</strong>
+    <span data-lang="ur" class="lang-hidden">ریزوننٹ سرکٹس یا فلٹرز کی خصوصیات جانچنے کے لیے فریکوئنسی کو سویپ کرنا اور ردعمل کا مشاہدہ کرنا (فلٹر ڈیزائن لیبارٹریز میں مفید)۔</span>
+  </li>
+
+  <li>
+    <strong data-lang="en">Educational Labs:</strong>
+    <span data-lang="en">Demonstrating waveform superposition, harmonic content (square wave spectra), and the effect of amplitude/offset changes.</span>
+    <strong data-lang="hi" class="lang-hidden">शैक्षणिक प्रयोगशालाएँ:</strong>
+    <span data-lang="hi" class="lang-hidden">वेवफॉर्म सुपरपोजिशन, हार्मोनिक कंटेंट (स्क्वायर वेव स्पेक्ट्रा), और आयाम/ऑफसेट परिवर्तनों के प्रभाव को प्रदर्शित करना।</span>
+    <strong data-lang="ur" class="lang-hidden">تعلیمی لیبارٹریز:</strong>
+    <span data-lang="ur" class="lang-hidden">ویوفارم سپرپوزیشن، ہارمونک مواد (اسکوائر ویو اسپیکٹرا)، اور ایمپلیٹیوڈ/آفسیٹ تبدیلیوں کے اثرات کو ظاہر کرنا۔</span>
+  </li>
+</ul>
+
+
+
+
+</main>
+
+<footer>
+  <p data-lang="en">
+    Developer: Akash Gupta | 
+    <a href="https://www.linkedin.com/in/saysky2" target="_blank">LinkedIn</a> | 
+    <a href="https://github.com/saysky2" target="_blank">GitHub</a>
+  </p>
+  <p data-lang="en">
+    Under the Supervision of <strong>Dr. Shan E Fatima</strong>, Assistant Professor, Department of CSE
+  </p>
+
+  <p data-lang="hi" class="lang-hidden">
+    डेवलपर: आकाश गुप्ता | 
+    <a href="https://www.linkedin.com/in/saysky2" target="_blank">LinkedIn</a> | 
+    <a href="https://github.com/saysky2" target="_blank">GitHub</a>
+  </p>
+  <p data-lang="hi" class="lang-hidden">
+    <strong>डॉ. शान ई. फातिमा</strong>, सहायक प्रोफेसर, कंप्यूटर साइंस एंड इंजीनियरिंग विभाग के पर्यवेक्षण में
+  </p>
+
+  <p data-lang="ur" class="lang-hidden">
+    ڈیولپر: آکاش گپتا | 
+    <a href="https://www.linkedin.com/in/saysky2" target="_blank">LinkedIn</a> | 
+    <a href="https://github.com/saysky2" target="_blank">GitHub</a>
+  </p>
+  <p data-lang="ur" class="lang-hidden">
+    <strong>ڈاکٹر شان ای فاطمہ</strong>، اسسٹنٹ پروفیسر، ڈیپارٹمنٹ آف سی ایس ای کی نگرانی میں
+  </p>
+</footer>
+
+
 </body>
 </html>
